@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/acdh-oeaw/rdfproxy/compare/v0.11.0...v0.11.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* thread-lock invocations to the RDFLib SPARQL parser ([aebbc30](https://github.com/acdh-oeaw/rdfproxy/commit/aebbc30678c9ccf1733f2eaa557256ea308625f4))
+
 ## [0.11.0](https://github.com/acdh-oeaw/rdfproxy/compare/v0.10.1...v0.11.0) (2026-08-05)
 
 
