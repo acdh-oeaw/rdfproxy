@@ -57,6 +57,19 @@ query_construction_parameters = [
         input_query="select ?s ?p ?o where { ?s ?p ?o . }",
         expected_query=expected_simple_query,
     ),
+    QueryConstructionParameter(
+        input_query="""
+        PREFIX ex: <urn:example:>
+        SELECT ("sent from here" AS ?label) ?s
+        FROM ex:default
+        FROM NAMED <urn:other>
+        WHERE { ?s ?p ?o . }
+        """,
+        expected_query=(
+            "PREFIX ex: <urn:example:> select <test> "
+            "FROM ex:default FROM NAMED <urn:other> WHERE { ?s ?p ?o . }"
+        ),
+    ),
 ]
 
 
