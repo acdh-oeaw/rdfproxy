@@ -6,7 +6,7 @@ from itertools import chain
 from typing import overload
 
 from rdflib import Variable
-from rdflib.plugins.sparql.parser import parseQuery
+from rdflib.plugins.sparql.parser import SelectClause, parseQuery
 from rdflib.plugins.sparql.parserutils import CompValue, ParseResults
 
 from rdfproxy.utils.exceptions import QueryConstructionException
@@ -26,23 +26,26 @@ def parse_query(query: str) -> CompValue:
     return parse_object
 
 
-def replace_query_select_clause(query: str, repl: str) -> str:
-    """Replace the SELECT clause of a query with repl."""
-    pattern: re.Pattern = re.compile(
-        r"select\s+.*?(?=\s+where)", flags=re.IGNORECASE | re.DOTALL
-    )
-
-    if re.search(pattern=pattern, string=query) is None:
+def replace_query_select_clause(
+    query: str, repl: str, *, subquery: bool = False
+) -> str:
+    """Replace the projection, keeping dataset clauses only in the outer query."""
+    match = re.search(r"select\s+.*?(?=\s+where)", query, re.IGNORECASE | re.DOTALL)
+    if match is None:
         raise QueryConstructionException("Unable to obtain SELECT clause.")
 
-    modified_query = re.sub(
-        pattern=pattern,
-        repl=repl,
-        string=query,
-        count=1,
-    )
+    start, end = match.span()
+    if not subquery and re.search(r"\bfrom\b", query, re.IGNORECASE):
+        # FROM can also appear in a projection expression or a comment. Use
+        # RDFLib's SELECT grammar to find the boundary in the original text.
+        with _parse_query_lock:
+            clause = SelectClause.copy().parse_with_tabs()
+            projection = next(clause.scan_string(query, max_matches=1), None)
+        if projection is None:
+            raise QueryConstructionException("Unable to obtain SELECT clause.")
+        _, start, end = projection
 
-    return modified_query
+    return query[:start] + repl + query[end:]
 
 
 def remove_sparql_prefixes(query: str) -> str:

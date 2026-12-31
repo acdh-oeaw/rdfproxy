@@ -187,7 +187,7 @@ class _PageQueryConstructor:
 
         subquery = compose_left(
             remove_sparql_prefixes,
-            component(replace_query_select_clause, repl=select_clause),
+            component(replace_query_select_clause, repl=select_clause, subquery=True),
             component(inject_into_query, injectant=filter_clause),
             component(
                 add_solution_modifier,
